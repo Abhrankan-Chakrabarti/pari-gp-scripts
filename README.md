@@ -8,6 +8,13 @@ A collection of lightweight Bash wrappers for **PARI/GP** exploring classical pr
 
 ---
 
+## Preview
+
+![PARI/GP Calculations](assets/banner.png)
+*Concept illustration — the scripts produce text output in the terminal, not this visualization.*
+
+---
+
 ## 🌱 Project Inspiration
 
 This project directly inspired the creation of [Remote Exec Server & Client](https://github.com/foxhackerzdevs/remote-exec-server).
