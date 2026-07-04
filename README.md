@@ -792,8 +792,13 @@ set datafile separator "\t"
 set xlabel "Gap size (Δt)"
 set ylabel "Frequency"
 set title "Spacing Distribution of Dirichlet L-function Zeros"
+set style data histograms
+set style fill solid 0.5
 set boxwidth 0.1
+set grid ytics
+
 plot "< awk 'NR>1{if (prev==0) prev=$2; else print $2-prev; prev=$2}' zeros.tsv" \
+     using (int($1*10)/10.0):1 \
      smooth freq with boxes lc rgb "blue" title "Zero gaps"
 ```
 
