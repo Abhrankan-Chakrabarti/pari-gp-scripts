@@ -497,10 +497,10 @@ Beyond listing zeros, you can study the **distribution of gaps** between consecu
    set title "Spacing Distribution of Dirichlet L-function Zeros"
    set style data histograms
    set style fill solid 0.5
-   set boxwidth 0.9
+   set boxwidth 0.1
    set grid ytics
 
-   plot "< awk 'NR>1{print $2-prev; prev=$2}' zeros.tsv" \
+   plot "< awk 'NR>1{if (prev==0) prev=$2; else print $2-prev; prev=$2}' zeros.tsv" \
         using (int($1*10)/10.0):1 \
         smooth freq with boxes lc rgb "blue" title "Zero gaps"
    ```
@@ -510,8 +510,8 @@ Beyond listing zeros, you can study the **distribution of gaps** between consecu
    import pandas as pd
    import matplotlib.pyplot as plt
 
-   df = pd.read_csv("zeros.tsv", sep="\t", names=["index","imag"])
-   df["gap"] = df["imag"].diff()
+   df = pd.read_csv("zeros.tsv", sep="\t")  # header already present, don't pass names=
+   df["gap"] = df["imaginary_part"].diff()
    gaps = df["gap"].dropna()
 
    plt.hist(gaps, bins=20, edgecolor="black", alpha=0.7)
@@ -792,7 +792,8 @@ set datafile separator "\t"
 set xlabel "Gap size (Δt)"
 set ylabel "Frequency"
 set title "Spacing Distribution of Dirichlet L-function Zeros"
-plot "< awk 'NR>1{print $2-prev; prev=$2}' zeros.tsv" \
+set boxwidth 0.1
+plot "< awk 'NR>1{if (prev==0) prev=$2; else print $2-prev; prev=$2}' zeros.tsv" \
      smooth freq with boxes lc rgb "blue" title "Zero gaps"
 ```
 
@@ -801,8 +802,8 @@ plot "< awk 'NR>1{print $2-prev; prev=$2}' zeros.tsv" \
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_csv("zeros.tsv", sep="\t", names=["index","imag"])
-gaps = df["imag"].diff().dropna()
+df = pd.read_csv("zeros.tsv", sep="\t")  # header already present, don't pass names
+gaps = df["imaginary_part"].diff().dropna()
 
 plt.hist(gaps, bins=20, edgecolor="black", alpha=0.7)
 plt.xlabel("Gap size (Δt)")
