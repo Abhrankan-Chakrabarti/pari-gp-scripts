@@ -777,6 +777,19 @@ set ylabel "Error |approx_pi - π|"
 plot "results.tsv" using 1:3 with linespoints title "Euler product convergence"
 ```
 
+**Sample matplotlib snippet:**
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("results.tsv", sep="\t")
+plt.loglog(df["n"], df["error"], marker="o")
+plt.xlabel("Number of primes (n)")
+plt.ylabel("Error |approx_pi - π|")
+plt.title("Euler Product Convergence to π")
+plt.show()
+```
+
 ---
 
 ### Dirichlet L-function Zero Spacing
