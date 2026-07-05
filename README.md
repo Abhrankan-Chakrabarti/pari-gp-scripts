@@ -370,7 +370,7 @@ Runs with `--stacksize 1000000000` as a safety margin for large `n`.
 Euler’s product converges very slowly. With small `n` (like 10), the approximation can be off by a few hundredths. Accuracy improves gradually as more primes are included — by `n = 1000`, the error drops below 2 × 10⁻⁵. Thousands of primes are needed for high‑precision results.
 
 **Plot suggestion:**  
-To visualize convergence, run the script for increasing values of `n` (e.g. 10, 50, 100, 500, 1000, …) and redirect results into a TSV file. Plot the approximation error versus `n` using tools like **gnuplot**, **matplotlib**, or **Excel**. This produces a clear curve showing how the approximation approaches π as more primes are included.
+To visualize convergence, run the script for increasing values of `n` (e.g. 10, 50, 100, 500, 1000, …), passing an output file as the second argument to export each result to TSV. Plot the approximation error versus `n` using tools like **gnuplot**, **matplotlib**, or **Excel**. This produces a clear curve showing how the approximation approaches π as more primes are included. See [Plotting Convergence](#-plotting-convergence) below for the exact commands.
 
 ---
 
