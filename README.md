@@ -816,6 +816,8 @@ p       p_plus_2
 
 ## 📊 Analytic Visualizations
 
+*This section expands on the analytic scripts [euler_pi.sh](#euler_pish) and [dirichlet_zeros.sh](#dirichlet_zerossh), providing plotting guidance and comparative analysis of convergence and zero spacing.*
+
 Several scripts in this collection lend themselves to **visual analysis**. Beyond raw outputs, you can export results to TSV files and plot them to study convergence and distribution patterns.
 
 ### Euler Product Convergence (π approximation)
