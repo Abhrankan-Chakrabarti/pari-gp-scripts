@@ -106,6 +106,16 @@ Use aligned, labelled output. See `riemann_zeros.sh` and `gilbreath.sh` for refe
 
 ---
 
+## Ideas for New Scripts
+
+- Chebyshev's bias (primes mod 4 race: 4k+3 vs 4k+1)
+- Sophie Germain primes (p and 2p+1 both prime)
+- Ramanujan's tau function
+- Partition function p(n) via pentagonal number theorem
+- Collatz conjecture trajectory statistics
+
+---
+
 ## Code Style
 
 - Bash 4+ syntax
@@ -120,4 +130,3 @@ Use aligned, labelled output. See `riemann_zeros.sh` and `gilbreath.sh` for refe
 - Be respectful and constructive
 - Keep contributions focused on number theory and PARI/GP
 - Ensure scripts are original work
-

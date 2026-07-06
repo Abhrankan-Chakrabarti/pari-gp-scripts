@@ -50,6 +50,7 @@ Thus, **Remote Exec Server & Client** was born — a minimal, dependency‑free 
   - [euler_totient.sh](#euler_totientsh)
   - [carmichael.sh](#carmichaelsh)
   - [jacobi.sh](#jacobish)
+  - [twin_primes.sh](#twin_primessh)
 - [Analytic Visualizations](#-analytic-visualizations)
 - [Contributing](#contributing)
 - [License](#license)
@@ -90,7 +91,7 @@ All scripts require **PARI/GP** (a computer algebra system specialized in number
 ```bash
 git clone https://github.com/Abhrankan-Chakrabarti/pari-gp-scripts.git
 cd pari-gp-scripts
-chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh
+chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh
 ./riemann_zeros.sh 10 30 38
 ./gilbreath.sh 10000 1
 ./prime_gaps.sh 1000
@@ -103,6 +104,7 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 ./euler_totient.sh 12
 ./carmichael.sh 12
 ./jacobi.sh 2 20
+./twin_primes.sh 1000
 ```
 
 ---
@@ -754,6 +756,61 @@ Calculation Time: 0.000 s
 3. Computes the Jacobi symbol using PARI/GP's `kronecker(a, n)` — which correctly handles the Jacobi symbol for odd n and extends to the Kronecker symbol for even n.
 4. TSV export uses the tagged stream pipeline pattern consistent with the rest of the collection.
 5. Reports elapsed time via `gettime()`.
+
+---
+
+### twin_primes.sh
+
+Finds **twin prime pairs** (p, p+2) among the first `n` primes. Twin primes are pairs of primes differing by exactly 2 — one of the oldest open questions in number theory is whether infinitely many exist (the Twin Prime Conjecture).
+
+**Usage:**
+```bash
+./twin_primes.sh [n] [output.tsv]
+```
+
+- `n` — number of primes to scan (must be ≥ 2)
+- `output.tsv` — optional export file for discovered pairs
+
+**Example:**
+```text
+$ ./twin_primes.sh 1000
+
+  [########################################] 100% (1000 / 1000)
+
+Total Primes Processed: 1000
+Last Prime Reached:     7919
+Twin pairs found:       174
+Time elapsed:           0.037 s
+```
+
+**TSV export:**
+```text
+$ ./twin_primes.sh 1000 twins.tsv
+
+  [########################################] 100% (1000 / 1000)
+
+Total Primes Processed: 1000
+Last Prime Reached:     7919
+Twin pairs found:       174
+Time elapsed:           0.037 s
+Exported 174 twin pairs to twins.tsv
+```
+
+```text
+$ head -5 twins.tsv
+p       p_plus_2
+3       5
+5       7
+11      13
+17      19
+```
+
+**How it works:**
+1. Validates that `n` is an integer ≥ 2.
+2. Streams primes via `nextprime(p_prev + 1)` rather than allocating a vector — same O(1)-memory approach as `prime_gaps.sh` and `euler_pi.sh`.
+3. Checks each consecutive gap for equality to 2; increments a running count and, if exporting, emits the pair as a tagged `PAIR:p:p+2` line.
+4. Emits `PROGRESS:i:n` every max(1000, n/100) iterations, rendered as a live 40-character bar by the bash wrapper — same pattern as `prime_gaps.sh`.
+5. Reports total primes processed, last prime reached, twin pair count, and elapsed time via `gettime()`.
 
 ---
 
