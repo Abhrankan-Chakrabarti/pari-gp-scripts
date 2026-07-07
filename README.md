@@ -53,6 +53,7 @@ Thus, **Remote Exec Server & Client** was born — a minimal, dependency‑free 
   - [twin_primes.sh](#twin_primessh)
   - [chebyshev_bias.sh](#chebyshev_biassh)
   - [sophie_germain.sh](#sophie_germainsh)
+  - [ramanujan_tau.sh](#ramanujan_taush)
 - [Analytic Visualizations](#-analytic-visualizations)
 - [Contributing](#contributing)
 - [License](#license)
@@ -93,7 +94,7 @@ All scripts require **PARI/GP** (a computer algebra system specialized in number
 ```bash
 git clone https://github.com/Abhrankan-Chakrabarti/pari-gp-scripts.git
 cd pari-gp-scripts
-chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh
+chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh ramanujan_tau.sh
 ./riemann_zeros.sh 10 30 38
 ./gilbreath.sh 10000 1
 ./prime_gaps.sh 1000
@@ -109,6 +110,7 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 ./twin_primes.sh 1000
 ./chebyshev_bias.sh 10000
 ./sophie_germain.sh 30
+./ramanujan_tau.sh 10
 ```
 
 ---
@@ -934,6 +936,61 @@ p       safe_prime_2p_plus_1
 3. Checks `isprime(2p + 1)` for each prime p; if true, increments a count and, if exporting, emits the pair as a tagged `PAIR:p:2p+1` line.
 4. Emits `PROGRESS:i:n` periodically for the live progress bar.
 5. Reports total primes scanned, last prime reached, Sophie Germain count, and elapsed time via `gettime()`.
+
+---
+
+### ramanujan_tau.sh
+
+Computes **Ramanujan's tau function** τ(n), the coefficients of the Fourier expansion of the modular discriminant Δ(q) = q∏(1−qⁿ)²⁴ = Σ τ(n)qⁿ. τ(n) grows extremely fast and has deep connections to modular forms; whether τ(n) is ever exactly zero is **Lehmer's conjecture**, still open — no counterexample is known despite extensive computation.
+
+**Usage:**
+```bash
+./ramanujan_tau.sh [N] [output.tsv]
+```
+
+- `N` — computes τ(n) for n = 1 to N
+- `output.tsv` — optional export file; the full table is also printed to stdout automatically when N ≤ 1000 and no export file is given
+
+**Example:**
+```text
+$ ./ramanujan_tau.sh 10
+
+n       tau_n
+1       1
+2       -24
+3       252
+4       -1472
+5       4830
+6       -6048
+7       -16744
+8       84480
+9       -113643
+10      -115920
+
+Values computed:  10
+Zero found:       no (consistent with Lehmer's conjecture)
+Max |τ(n)|:       115920 (at n = 10)
+Time elapsed:     0.032 s
+```
+
+**Large N (table suppressed, progress bar shown):**
+```text
+$ ./ramanujan_tau.sh 2000
+
+  [########################################] 100% (2000 / 2000)
+
+Values computed:  2000
+Zero found:       no (consistent with Lehmer's conjecture)
+Max |τ(n)|:       2406870243670360160 (at n = 1957)
+Time elapsed:     0.031 s
+```
+
+**How it works:**
+1. Validates that `N` is a positive integer.
+2. Calls PARI/GP's built-in `ramanujantau(n)` for each n from 1 to N — an O(√n) algorithm assuming GRH.
+3. Tracks whether any τ(n) = 0 is encountered (would disprove Lehmer's conjecture) and the maximum |τ(n)| seen.
+4. Prints the full table when N ≤ 1000 and not exporting; otherwise shows the live progress bar and suppresses per-value output.
+5. Reports total values computed, zero-found status, max |τ(n)|, and elapsed time via `gettime()`.
 
 ---
 
