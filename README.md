@@ -51,6 +51,7 @@ Thus, **Remote Exec Server & Client** was born — a minimal, dependency‑free 
   - [carmichael.sh](#carmichaelsh)
   - [jacobi.sh](#jacobish)
   - [twin_primes.sh](#twin_primessh)
+  - [chebyshev_bias.sh](#chebyshev_biassh)
 - [Analytic Visualizations](#-analytic-visualizations)
 - [Contributing](#contributing)
 - [License](#license)
@@ -91,7 +92,7 @@ All scripts require **PARI/GP** (a computer algebra system specialized in number
 ```bash
 git clone https://github.com/Abhrankan-Chakrabarti/pari-gp-scripts.git
 cd pari-gp-scripts
-chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh
+chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh
 ./riemann_zeros.sh 10 30 38
 ./gilbreath.sh 10000 1
 ./prime_gaps.sh 1000
@@ -105,6 +106,7 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 ./carmichael.sh 12
 ./jacobi.sh 2 20
 ./twin_primes.sh 1000
+./chebyshev_bias.sh 10000
 ```
 
 ---
@@ -811,6 +813,65 @@ p       p_plus_2
 3. Checks each consecutive gap for equality to 2; increments a running count and, if exporting, emits the pair as a tagged `PAIR:p:p+2` line.
 4. Emits `PROGRESS:i:n` every max(1000, n/100) iterations, rendered as a live 40-character bar by the bash wrapper — same pattern as `prime_gaps.sh`.
 5. Reports total primes processed, last prime reached, twin pair count, and elapsed time via `gettime()`.
+
+---
+
+### chebyshev_bias.sh
+
+Tracks **Chebyshev's bias** — the empirical tendency for primes ≡ 3 (mod 4) to outnumber primes ≡ 1 (mod 4) far more often than a naive "50/50" guess would suggest, despite both residue classes being asymptotically equal in density by Dirichlet's theorem. First observed by Chebyshev in 1853; the imbalance is provable under the Generalized Riemann Hypothesis but the elementary explanation involves subtle cancellation in the prime counting functions.
+
+**Usage:**
+```bash
+./chebyshev_bias.sh [n] [output.tsv]
+```
+
+- `n` — number of odd primes to scan
+- `output.tsv` — optional export file with the running race at every step
+
+**Example:**
+```text
+$ ./chebyshev_bias.sh 100
+
+  [########################################] 100% (100 / 100)
+
+Total Primes Scanned:      100
+Last Prime Reached:        547
+Primes ≡ 3 (mod 4):        53
+Primes ≡ 1 (mod 4):        47
+3-mod-4 lead:               53.00%
+Time elapsed:               0.000 s
+```
+
+**TSV export:**
+```text
+$ ./chebyshev_bias.sh 10000 race.tsv
+
+Total Primes Scanned:      10000
+Last Prime Reached:        104743
+Primes ≡ 3 (mod 4):        5016
+Primes ≡ 1 (mod 4):        4984
+3-mod-4 lead:               50.16%
+Time elapsed:               0.009 s
+Exported race data to race.tsv
+```
+
+```text
+$ head -5 race.tsv
+i       count_3mod4     count_1mod4     lead
+1       1       0       1
+2       1       1       0
+3       2       1       1
+4       3       1       2
+```
+
+`lead` is `count_3mod4 - count_1mod4` at each step — plot it against `i` to visualize the race directly; it should stay mostly positive with rare, brief crossings to negative (the first crossing occurs at a famously large prime, 26861).
+
+**How it works:**
+1. Validates that `n` is a positive integer.
+2. Streams odd primes via `nextprime(p + 1)`, classifying each by `p % 4`.
+3. Maintains running counts `count3` and `count1`; if exporting, emits a tagged `COUNT:i:count3:count1:lead` line every iteration.
+4. Emits `PROGRESS:i:n` periodically for the live progress bar.
+5. Reports final counts, the 3-mod-4 lead percentage, and elapsed time via `gettime()`.
 
 ---
 

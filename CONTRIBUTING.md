@@ -108,7 +108,6 @@ Use aligned, labelled output. See `riemann_zeros.sh` and `gilbreath.sh` for refe
 
 ## Ideas for New Scripts
 
-- Chebyshev's bias (primes mod 4 race: 4k+3 vs 4k+1)
 - Sophie Germain primes (p and 2p+1 both prime)
 - Ramanujan's tau function
 - Partition function p(n) via pentagonal number theorem
