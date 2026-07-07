@@ -1,0 +1,98 @@
+#!/bin/bash
+# Title:        Sophie Germain Primes Explorer (Cross-Platform)
+# Description:  Finds Sophie Germain primes (p such that 2p+1 is also prime)
+#               among the first n primes, with live progress reporting.
+# Dependencies: pari-gp (Linux/macOS/Termux) or gp.exe (Windows)
+
+# Cross-platform detector: find gp or gp.exe anywhere in the system PATH
+if command -v gp &> /dev/null; then
+    GP_CMD="gp"
+elif command -v gp.exe &> /dev/null; then
+    GP_CMD="gp.exe"
+else
+    echo "Error: Pari/GP (gp or gp.exe) is not installed or not in your PATH."
+    exit 1
+fi
+
+printf "This program finds Sophie Germain primes (p where 2p+1 is also prime) among the first n primes.\n\n"
+
+if [[ -n "$1" ]]; then
+    n=$1
+else
+    printf "Enter the number of primes (n): "
+    read n
+fi
+
+outfile=$2
+
+if ! [[ "$n" =~ ^[0-9]+$ ]] || (( n < 1 )); then
+    echo "Error: Input must be a positive integer."
+    exit 1
+fi
+
+INTERVAL=$(( n / 100 ))
+(( INTERVAL < 1000 )) && INTERVAL=1000
+(( INTERVAL > n ))    && INTERVAL=n
+
+EXPORT_FLAG=$([[ -n "$outfile" ]] && echo 1 || echo 0)
+
+# All tagged output goes to stdout on one stream:
+#   PROGRESS:i:n           -- periodic progress ping
+#   PAIR:p:2p+1             -- a Sophie Germain prime and its safe prime
+#   DONE:n:last:count:time -- final summary
+GP_SCRIPT="{
+    my(n = $n, interval = $INTERVAL, export_flag = $EXPORT_FLAG);
+    my(p = 1, sg_count = 0);
+    gettime();
+
+    for(i = 1, n,
+        p = nextprime(p + 1);
+        if(isprime(2*p + 1),
+            sg_count++;
+            if(export_flag, printf(\"PAIR:%d:%d\n\", p, 2*p + 1));
+        );
+
+        if(i % interval == 0 && i != n,
+            printf(\"PROGRESS:%d:%d\n\", i, n);
+        );
+    );
+
+    printf(\"DONE:%d:%d:%d:%.3f\n\", n, p, sg_count, gettime()/1000.0);
+}"
+
+draw_bar() {
+    local pct=$1 cur=$2 total=$3
+    local filled=$(( pct * 40 / 100 ))
+    local empty=$(( 40 - filled ))
+    local bar space
+    bar=$(printf '%0.s#' $(seq 1 $filled) 2>/dev/null)
+    space=$( (( empty > 0 )) && printf '%0.s-' $(seq 1 $empty) 2>/dev/null || true)
+    printf "\r  [%s%s] %d%% (%d / %d)" "$bar" "$space" "$pct" "$cur" "$total"
+}
+
+if [[ -n "$outfile" ]]; then
+    test -e "$outfile" || echo -e "p\tsafe_prime_2p_plus_1" > "$outfile"
+fi
+
+echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
+    tag="${tag//$'\r'/}"; a="${a//$'\r'/}"; b="${b//$'\r'/}"; c="${c//$'\r'/}"; d="${d//$'\r'/}"
+    case "$tag" in
+        PROGRESS)
+            draw_bar "$(( a * 100 / b ))" "$a" "$b"
+            ;;
+        PAIR)
+            printf "%s\t%s\n" "$a" "$b" >> "$outfile"
+            ;;
+        DONE)
+            draw_bar 100 "$a" "$a"
+            printf "\n\n"
+            printf "Total Primes Scanned:      %s\n" "$a"
+            printf "Last Prime Reached:        %s\n" "$b"
+            printf "Sophie Germain primes:     %s\n" "$c"
+            printf "Time elapsed:              %s s\n" "$d"
+            if [[ -n "$outfile" ]]; then
+                printf "Exported %s pairs to %s\n" "$c" "$outfile"
+            fi
+            ;;
+    esac
+done

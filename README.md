@@ -52,6 +52,7 @@ Thus, **Remote Exec Server & Client** was born — a minimal, dependency‑free 
   - [jacobi.sh](#jacobish)
   - [twin_primes.sh](#twin_primessh)
   - [chebyshev_bias.sh](#chebyshev_biassh)
+  - [sophie_germain.sh](#sophie_germainsh)
 - [Analytic Visualizations](#-analytic-visualizations)
 - [Contributing](#contributing)
 - [License](#license)
@@ -92,7 +93,7 @@ All scripts require **PARI/GP** (a computer algebra system specialized in number
 ```bash
 git clone https://github.com/Abhrankan-Chakrabarti/pari-gp-scripts.git
 cd pari-gp-scripts
-chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh
+chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh
 ./riemann_zeros.sh 10 30 38
 ./gilbreath.sh 10000 1
 ./prime_gaps.sh 1000
@@ -107,6 +108,7 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 ./jacobi.sh 2 20
 ./twin_primes.sh 1000
 ./chebyshev_bias.sh 10000
+./sophie_germain.sh 30
 ```
 
 ---
@@ -872,6 +874,66 @@ i       count_3mod4     count_1mod4     lead
 3. Maintains running counts `count3` and `count1`; if exporting, emits a tagged `COUNT:i:count3:count1:lead` line every iteration.
 4. Emits `PROGRESS:i:n` periodically for the live progress bar.
 5. Reports final counts, the 3-mod-4 lead percentage, and elapsed time via `gettime()`.
+
+---
+
+### sophie_germain.sh
+
+Finds **Sophie Germain primes** — primes p such that 2p+1 is also prime. Named after Sophie Germain, who used them in her partial proof of Fermat's Last Theorem for certain exponents. The corresponding 2p+1 is called a **safe prime**, a term used in cryptography for primes suitable for certain discrete-log-based schemes.
+
+**Usage:**
+```bash
+./sophie_germain.sh [n] [output.tsv]
+```
+
+- `n` — number of primes to scan
+- `output.tsv` — optional export file for discovered pairs
+
+**Example:**
+```text
+$ ./sophie_germain.sh 30
+
+  [########################################] 100% (30 / 30)
+
+Total Primes Scanned:      30
+Last Prime Reached:        113
+Sophie Germain primes:     11
+Time elapsed:              0.000 s
+```
+
+**TSV export:**
+```text
+$ ./sophie_germain.sh 30 sg.tsv
+
+Total Primes Scanned:      30
+Last Prime Reached:        113
+Sophie Germain primes:     11
+Time elapsed:              0.000 s
+Exported 11 pairs to sg.tsv
+```
+
+```text
+$ cat sg.tsv
+p       safe_prime_2p_plus_1
+2       5
+3       7
+5       11
+11      23
+23      47
+29      59
+41      83
+53      107
+83      167
+89      179
+113     227
+```
+
+**How it works:**
+1. Validates that `n` is a positive integer.
+2. Streams primes via `nextprime(p + 1)` — same O(1)-memory approach as `prime_gaps.sh`, `euler_pi.sh`, `twin_primes.sh`, and `chebyshev_bias.sh`.
+3. Checks `isprime(2p + 1)` for each prime p; if true, increments a count and, if exporting, emits the pair as a tagged `PAIR:p:2p+1` line.
+4. Emits `PROGRESS:i:n` periodically for the live progress bar.
+5. Reports total primes scanned, last prime reached, Sophie Germain count, and elapsed time via `gettime()`.
 
 ---
 
