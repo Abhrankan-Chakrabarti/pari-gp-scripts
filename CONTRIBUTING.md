@@ -108,7 +108,11 @@ Use aligned, labelled output. See `riemann_zeros.sh` and `gilbreath.sh` for refe
 
 ## Ideas for New Scripts
 
-- Collatz conjecture trajectory statistics
+- Amicable / perfect / abundant number classifier
+- Continued fraction expansion of algebraic irrationals
+- Fibonacci/Lucas sequence properties (Zeckendorf representation, prime Fibonacci indices)
+- Quadratic residues and the law of quadratic reciprocity
+- Fermat pseudoprimes and Carmichael number cross-reference
 
 ---
 

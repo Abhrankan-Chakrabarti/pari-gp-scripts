@@ -55,6 +55,7 @@ Thus, **Remote Exec Server & Client** was born — a minimal, dependency‑free 
   - [sophie_germain.sh](#sophie_germainsh)
   - [ramanujan_tau.sh](#ramanujan_taush)
   - [partition_function.sh](#partition_functionsh)
+  - [collatz.sh](#collatzsh)
 - [Analytic Visualizations](#-analytic-visualizations)
 - [Contributing](#contributing)
 - [License](#license)
@@ -95,7 +96,7 @@ All scripts require **PARI/GP** (a computer algebra system specialized in number
 ```bash
 git clone https://github.com/Abhrankan-Chakrabarti/pari-gp-scripts.git
 cd pari-gp-scripts
-chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh ramanujan_tau.sh partition_function.sh
+chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh ramanujan_tau.sh partition_function.sh collatz.sh
 ./riemann_zeros.sh 10 30 38
 ./gilbreath.sh 10000 1
 ./prime_gaps.sh 1000
@@ -113,6 +114,7 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 ./sophie_germain.sh 30
 ./ramanujan_tau.sh 10
 ./partition_function.sh 10
+./collatz.sh 30
 ```
 
 ---
@@ -1059,6 +1061,63 @@ Time elapsed:           0.107 s
 5. Reports total values computed, congruence check results, and elapsed time via `gettime()`.
 
 **Performance note:** unlike the prime-streaming scripts, `numbpart(n)` computation cost grows noticeably with n — computing all values up to N=50,000 takes roughly 11 seconds, versus well under a second for equivalent-sized runs of `prime_gaps.sh` or `twin_primes.sh`.
+
+---
+
+### collatz.sh
+
+Computes **Collatz ("3n+1") conjecture** trajectory statistics for n = 1 to N. For each starting value, repeatedly apply: if even, divide by 2; if odd, compute 3n+1 — until reaching 1. The Collatz conjecture asserts every positive integer eventually reaches 1; it remains unproven despite being verified for all n up to very large bounds.
+
+Tracks, across the whole range, which starting value produces the **longest trajectory** (most steps) and which produces the **highest peak value** reached along the way.
+
+**Usage:**
+```bash
+./collatz.sh [N] [output.tsv]
+```
+
+- `N` — computes trajectories for n = 1 to N
+- `output.tsv` — optional export file (`n`, `steps`, `peak_value`); the full table is also printed to stdout automatically when N ≤ 1000 and no export file is given
+
+**Example:**
+```text
+$ ./collatz.sh 30
+
+n       steps   peak_value
+1       0       1
+2       1       2
+3       7       16
+...
+27      111     9232
+28      18      52
+29      18      88
+30      18      160
+
+Values computed:      30 (n = 1 to 30)
+Longest trajectory:   n = 27 (111 steps)
+Highest peak value:   9232 (reached from n = 27)
+Time elapsed:         0.001 s
+```
+
+**Large N (table suppressed, progress bar shown):**
+```text
+$ ./collatz.sh 5000
+
+  [########################################] 100% (5000 / 5000)
+
+Values computed:      5000 (n = 1 to 5000)
+Longest trajectory:   n = 3711 (237 steps)
+Highest peak value:   8153620 (reached from n = 4591)
+Time elapsed:         0.170 s
+```
+
+**How it works:**
+1. Validates that `N` is a positive integer.
+2. For each starting value, runs the Collatz iteration inside a `while` loop until reaching 1, tracking step count and peak value.
+3. Maintains running records for longest trajectory and highest peak across all starting values scanned so far.
+4. Prints the full table when N ≤ 1000 and not exporting; otherwise shows the live progress bar and suppresses per-value output.
+5. Reports total values computed, the longest-trajectory record, the highest-peak record, and elapsed time via `gettime()`.
+
+**Note:** n=27 is a well-known "surprisingly long" trajectory often cited as a first example of Collatz's unpredictability — its presence in the record for small N is expected, not a bug.
 
 ---
 
