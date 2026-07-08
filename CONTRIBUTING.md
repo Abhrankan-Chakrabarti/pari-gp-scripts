@@ -108,7 +108,6 @@ Use aligned, labelled output. See `riemann_zeros.sh` and `gilbreath.sh` for refe
 
 ## Ideas for New Scripts
 
-- Partition function p(n) via pentagonal number theorem
 - Collatz conjecture trajectory statistics
 
 ---

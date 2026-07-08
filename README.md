@@ -54,6 +54,7 @@ Thus, **Remote Exec Server & Client** was born — a minimal, dependency‑free 
   - [chebyshev_bias.sh](#chebyshev_biassh)
   - [sophie_germain.sh](#sophie_germainsh)
   - [ramanujan_tau.sh](#ramanujan_taush)
+  - [partition_function.sh](#partition_functionsh)
 - [Analytic Visualizations](#-analytic-visualizations)
 - [Contributing](#contributing)
 - [License](#license)
@@ -94,7 +95,7 @@ All scripts require **PARI/GP** (a computer algebra system specialized in number
 ```bash
 git clone https://github.com/Abhrankan-Chakrabarti/pari-gp-scripts.git
 cd pari-gp-scripts
-chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh ramanujan_tau.sh
+chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler_pi.sh dirichlet_zeros.sh liouville.sh von_mangoldt.sh euler_totient.sh carmichael.sh jacobi.sh twin_primes.sh chebyshev_bias.sh sophie_germain.sh ramanujan_tau.sh partition_function.sh
 ./riemann_zeros.sh 10 30 38
 ./gilbreath.sh 10000 1
 ./prime_gaps.sh 1000
@@ -111,6 +112,7 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 ./chebyshev_bias.sh 10000
 ./sophie_germain.sh 30
 ./ramanujan_tau.sh 10
+./partition_function.sh 10
 ```
 
 ---
@@ -991,6 +993,72 @@ Time elapsed:     0.031 s
 3. Tracks whether any τ(n) = 0 is encountered (would disprove Lehmer's conjecture) and the maximum |τ(n)| seen.
 4. Prints the full table when N ≤ 1000 and not exporting; otherwise shows the live progress bar and suppresses per-value output.
 5. Reports total values computed, zero-found status, max |τ(n)|, and elapsed time via `gettime()`.
+
+---
+
+### partition_function.sh
+
+Computes the **partition function** p(n) — the number of ways to write n as a sum of positive integers, order not mattering (e.g. p(4) = 5, since 4 = 4 = 3+1 = 2+2 = 2+1+1 = 1+1+1+1). Also verifies three of **Ramanujan's classical congruences**:
+
+- p(5n+4) ≡ 0 (mod 5)
+- p(7n+5) ≡ 0 (mod 7)
+- p(11n+6) ≡ 0 (mod 11)
+
+These are proven theorems (not conjectures), so the check should always report "holds" — a violation would indicate a bug in PARI/GP itself or in this script.
+
+**Usage:**
+```bash
+./partition_function.sh [N] [output.tsv]
+```
+
+- `N` — computes p(n) for n = 0 to N
+- `output.tsv` — optional export file; the full table is also printed to stdout automatically when N ≤ 1000 and no export file is given
+
+**Example:**
+```text
+$ ./partition_function.sh 10
+
+n       p_n
+0       1
+1       1
+2       2
+3       3
+4       5
+5       7
+6       11
+7       15
+8       22
+9       30
+10      42
+
+Values computed:        11 (n = 0 to 10)
+p(5n+4) ≡ 0 (mod 5):    holds ✓
+p(7n+5) ≡ 0 (mod 7):    holds ✓
+p(11n+6) ≡ 0 (mod 11):  holds ✓
+Time elapsed:           0.001 s
+```
+
+**Large N (table suppressed, progress bar shown):**
+```text
+$ ./partition_function.sh 2000
+
+  [########################################] 100% (2001 / 2001)
+
+Values computed:        2001 (n = 0 to 2000)
+p(5n+4) ≡ 0 (mod 5):    holds ✓
+p(7n+5) ≡ 0 (mod 7):    holds ✓
+p(11n+6) ≡ 0 (mod 11):  holds ✓
+Time elapsed:           0.107 s
+```
+
+**How it works:**
+1. Validates that `N` is a non-negative integer.
+2. Calls PARI/GP's built-in `numbpart(n)` for each n from 0 to N.
+3. Checks each of Ramanujan's three congruences at the relevant residues as values are computed.
+4. Prints the full table when N ≤ 1000 and not exporting; otherwise shows the live progress bar and suppresses per-value output.
+5. Reports total values computed, congruence check results, and elapsed time via `gettime()`.
+
+**Performance note:** unlike the prime-streaming scripts, `numbpart(n)` computation cost grows noticeably with n — computing all values up to N=50,000 takes roughly 11 seconds, versus well under a second for equivalent-sized runs of `prime_gaps.sh` or `twin_primes.sh`.
 
 ---
 
