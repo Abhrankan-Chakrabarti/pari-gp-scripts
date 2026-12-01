@@ -55,12 +55,20 @@ draw_bar() {
     local filled=$(( pct * 40 / 100 ))
     local empty=$(( 40 - filled ))
     local bar space
-    bar=$(printf '%0.s#' $(seq 1 $filled) 2>/dev/null)
+    bar=""
+    if (( filled > 0 )); then
+        bar=$(printf '%0.s#' $(seq 1 "$filled"))
+    fi
     space=$( (( empty > 0 )) && printf '%0.s-' $(seq 1 $empty) 2>/dev/null || true)
     printf "\r  [%s%s] %d%% (%d / %d)" "$bar" "$space" "$pct" "$cur" "$total"
 }
 
 # 2. CROSS-PLATFORM PIPELINE: Strip \r per-line inside the loop to preserve streaming
+# gp exits 0 even when a statement fails, so completion is proven by the DONE line instead.
+done_marker=$(mktemp)
+rm -f "$done_marker"
+trap 'rm -f "$done_marker"' EXIT
+
 echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
     tag="${tag//$'\r'/}"
     a="${a//$'\r'/}"
@@ -73,6 +81,7 @@ echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
             draw_bar "$pct" "$a" "$b"
             ;;
         DONE)
+            : > "$done_marker"
             draw_bar 100 "$a" "$a"
             printf "\n\n"
             printf "Total Primes Processed: %s\n" "$a"
@@ -82,5 +91,11 @@ echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
             ;;
     esac
 done
+
+if [[ ! -e "$done_marker" ]]; then
+    echo >&2
+    echo "Error: gp did not finish its computation; the output above is incomplete." >&2
+    exit 1
+fi
 
 

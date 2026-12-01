@@ -5,10 +5,25 @@
 # Dependencies: pari-gp (Computer Algebra System)
 
 # Check for Pari/GP
-if ! command -v gp &> /dev/null; then
+if command -v gp &> /dev/null; then
+    GP_CMD="gp"
+elif command -v gp.exe &> /dev/null; then
+    GP_CMD="gp.exe"
+else
     echo "Error: Pari/GP is not installed. See README for install instructions."
     exit 1
 fi
+
+# Run a gp program and capture everything it prints (carriage returns removed) in a file.
+# gp exits 0 even when a statement fails, so success requires all of: gp exited 0, it printed
+# no error report, and the program reached its end marker.
+#   run_gp_checked <program> <output file> <end marker> [extra gp options...]
+run_gp_checked() {
+    local program=$1 out=$2 marker=$3
+    shift 3
+    (set -o pipefail; printf '%s\n' "$program" | "$GP_CMD" -q "$@" 2>&1 | tr -d '\r' > "$out") || return 1
+    grep -q "^$marker" "$out" && ! grep -qE '\*\*\* +(at top-level|in function|user error)' "$out"
+}
 
 printf "This program computes the Carmichael function λ(n) for integers up to N.\n\n"
 
@@ -44,8 +59,16 @@ if [[ -n "$outfile" ]]; then
         printf(\"Calculation Time: %.3f s\n\", gettime()/1000.0);
     }"
 
+    gp_out=$(mktemp)
+    trap 'rm -f "$gp_out"' EXIT
+    if ! run_gp_checked "$GP_SCRIPT" "$gp_out" DATA_END; then
+        echo "Error: gp did not finish successfully; nothing was written to $outfile." >&2
+        grep -v '^DATA' "$gp_out" | head -n 20 >&2
+        exit 1
+    fi
     test -e "$outfile" || echo -e "n\tlambda(n)\tphi(n)" > "$outfile"
-    echo "$GP_SCRIPT" | gp -q 2>/dev/null | tee >(grep -v "^DATA" >&2) | sed -n '/DATA_START/,/DATA_END/p' | grep -v DATA_START | grep -v DATA_END >> "$outfile"
+    sed -n '/DATA_START/,/DATA_END/p' "$gp_out" | grep -v DATA_START | grep -v DATA_END >> "$outfile"
+    grep -v "^DATA" "$gp_out" >&2
     echo "Successfully exported $N values to $outfile" >&2
 else
     # Terminal display mode
@@ -63,6 +86,6 @@ else
         printf(\"Calculation Time: %.3f s\n\", gettime()/1000.0);
     }"
 
-    echo "$GP_SCRIPT" | gp -q
+    echo "$GP_SCRIPT" | "$GP_CMD" -q
 fi
 

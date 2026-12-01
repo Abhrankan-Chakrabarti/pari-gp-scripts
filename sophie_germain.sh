@@ -65,14 +65,25 @@ draw_bar() {
     local filled=$(( pct * 40 / 100 ))
     local empty=$(( 40 - filled ))
     local bar space
-    bar=$(printf '%0.s#' $(seq 1 $filled) 2>/dev/null)
+    bar=""
+    if (( filled > 0 )); then
+        bar=$(printf '%0.s#' $(seq 1 "$filled"))
+    fi
     space=$( (( empty > 0 )) && printf '%0.s-' $(seq 1 $empty) 2>/dev/null || true)
     printf "\r  [%s%s] %d%% (%d / %d)" "$bar" "$space" "$pct" "$cur" "$total"
 }
 
 if [[ -n "$outfile" ]]; then
-    test -e "$outfile" || echo -e "p\tsafe_prime_2p_plus_1" > "$outfile"
+    if [[ ! -e "$outfile" ]]; then
+        outfile_is_new=1
+        echo -e "p\tsafe_prime_2p_plus_1" > "$outfile"
+    fi
 fi
+
+# gp exits 0 even when a statement fails, so completion is proven by the DONE line instead.
+done_marker=$(mktemp)
+rm -f "$done_marker"
+trap 'rm -f "$done_marker"' EXIT
 
 echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
     tag="${tag//$'\r'/}"; a="${a//$'\r'/}"; b="${b//$'\r'/}"; c="${c//$'\r'/}"; d="${d//$'\r'/}"
@@ -84,6 +95,7 @@ echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
             printf "%s\t%s\n" "$a" "$b" >> "$outfile"
             ;;
         DONE)
+            : > "$done_marker"
             draw_bar 100 "$a" "$a"
             printf "\n\n"
             printf "Total Primes Scanned:      %s\n" "$a"
@@ -96,3 +108,17 @@ echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d; do
             ;;
     esac
 done
+
+if [[ ! -e "$done_marker" ]]; then
+    echo >&2
+    echo "Error: gp did not finish its computation; the output above is incomplete." >&2
+    if [[ -n "$outfile" ]]; then
+        if [[ "${outfile_is_new:-0}" == 1 ]]; then
+            rm -f "$outfile"
+            echo "Removed the incomplete $outfile." >&2
+        else
+            echo "Rows from this failed run may have been appended to $outfile." >&2
+        fi
+    fi
+    exit 1
+fi

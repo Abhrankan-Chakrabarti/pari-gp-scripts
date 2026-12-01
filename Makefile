@@ -12,4 +12,7 @@ clean:
 	@rm -f results.tsv
 	@echo "Cleaned up generated files."
 
-.PHONY: euler_pi clean
+test:
+	@bash tests/smoke.sh
+
+.PHONY: euler_pi clean test

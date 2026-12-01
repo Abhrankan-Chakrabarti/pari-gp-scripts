@@ -1,7 +1,11 @@
 #!/bin/bash
 # Goldbach Partition Checker with normalized gap frequency TSV export, sorting modes, and top-N filter
 
-if ! command -v gp &> /dev/null; then
+if command -v gp &> /dev/null; then
+    GP_CMD="gp"
+elif command -v gp.exe &> /dev/null; then
+    GP_CMD="gp.exe"
+else
     echo "Error: Pari/GP is not installed."
     exit 1
 fi
@@ -88,5 +92,16 @@ GP_SCRIPT="{
     printf(\"Time: %.3f s\\n\",gettime()/1000.0);
 }"
 
-echo "$GP_SCRIPT" | gp -q
+# Stream gp's output as it arrives, but do not report success if gp failed. gp exits 0 even
+# after an error, so the error report itself is checked as well.
+gp_out=$(mktemp)
+trap 'rm -f "$gp_out"' EXIT
+echo "$GP_SCRIPT" | "$GP_CMD" -q 2>&1 | tee "$gp_out"
+gp_status=${PIPESTATUS[1]}
+if (( gp_status != 0 )); then
+    exit "$gp_status"
+fi
+if grep -qE '\*\*\* +(at top-level|in function|user error)' "$gp_out"; then
+    exit 1
+fi
 

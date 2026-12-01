@@ -72,13 +72,19 @@ draw_bar() {
     local filled=$(( pct * 40 / 100 ))
     local empty=$(( 40 - filled ))
     local bar space
-    bar=$(printf '%0.s#' $(seq 1 $filled) 2>/dev/null)
+    bar=""
+    if (( filled > 0 )); then
+        bar=$(printf '%0.s#' $(seq 1 "$filled"))
+    fi
     space=$( (( empty > 0 )) && printf '%0.s-' $(seq 1 $empty) 2>/dev/null || true)
     printf "\r  [%s%s] %d%% (%d / %d)" "$bar" "$space" "$pct" "$cur" "$total"
 }
 
 if [[ -n "$outfile" ]]; then
-    test -e "$outfile" || echo -e "n\tp_n" > "$outfile"
+    if [[ ! -e "$outfile" ]]; then
+        outfile_is_new=1
+        echo -e "n\tp_n" > "$outfile"
+    fi
 fi
 
 if [[ -z "$outfile" && "$N" -le 1000 ]]; then
@@ -86,6 +92,11 @@ if [[ -z "$outfile" && "$N" -le 1000 ]]; then
 fi
 
 TOTAL=$(( N + 1 ))
+
+# gp exits 0 even when a statement fails, so completion is proven by the DONE line instead.
+done_marker=$(mktemp)
+rm -f "$done_marker"
+trap 'rm -f "$done_marker"' EXIT
 
 echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d e; do
     tag="${tag//$'\r'/}"; a="${a//$'\r'/}"; b="${b//$'\r'/}"; c="${c//$'\r'/}"; d="${d//$'\r'/}"; e="${e//$'\r'/}"
@@ -101,6 +112,7 @@ echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d e; do
             fi
             ;;
         DONE)
+            : > "$done_marker"
             if (( TOTAL > 1000 )); then
                 draw_bar 100 "$TOTAL" "$TOTAL"
                 printf "\n\n"
@@ -118,3 +130,17 @@ echo "$GP_SCRIPT" | "$GP_CMD" -q | while IFS=: read -r tag a b c d e; do
             ;;
     esac
 done
+
+if [[ ! -e "$done_marker" ]]; then
+    echo >&2
+    echo "Error: gp did not finish its computation; the output above is incomplete." >&2
+    if [[ -n "$outfile" ]]; then
+        if [[ "${outfile_is_new:-0}" == 1 ]]; then
+            rm -f "$outfile"
+            echo "Removed the incomplete $outfile." >&2
+        else
+            echo "Rows from this failed run may have been appended to $outfile." >&2
+        fi
+    fi
+    exit 1
+fi

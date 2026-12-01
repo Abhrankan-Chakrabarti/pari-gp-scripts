@@ -119,6 +119,16 @@ chmod +x riemann_zeros.sh gilbreath.sh prime_gaps.sh mobius.sh goldbach.sh euler
 
 ---
 
+## Testing
+
+```bash
+make test
+```
+
+This runs `tests/smoke.sh` against your installed `gp`. It checks known values (verified independently with mpmath and sympy), that invalid input is rejected, and what the scripts do when `gp` goes wrong: a crash, an error report, stopping silently, printing Windows line endings, or being reachable only as `gp.exe`. A failed `gp` run makes the script exit non-zero, never prints a success message, and never leaves a partial export file behind.
+
+---
+
 ## Scripts
 
 ---
@@ -154,7 +164,7 @@ $ ./riemann_zeros.sh 10 30 38
 ```
 
 **How it works:**
-1. Validates that `n1`, `n2`, and `precision` are positive integers and that `n1 <= n2`
+1. Validates that `n1`, `n2`, and `precision` are whole numbers, that `precision` is at least 1 and that `n1 < n2` (gp needs a non-empty height interval; a lower height of `0` is fine)
 2. Passes the parameters to a `gp -q` session
 3. Uses `lfuncreate(1)` and `lfunzeros()` to compute the imaginary parts of the zeros, then maps each `t` to `0.5 +/- t*I`
 
@@ -475,7 +485,7 @@ $ ./dirichlet_zeros.sh 5 2 10 30 38
 ```
 
 **How it works:**
-1. Validates that all inputs are positive integers and that `n1 <= n2`.
+1. Validates that all inputs are whole numbers, that `modulus` and `precision` are at least 1, that `n1 < n2`, and that `chi` is coprime to `modulus` (gp builds the character as `Mod(chi, modulus)`; any `chi`, even one larger than the modulus, is fine as long as `gcd(chi, modulus) = 1`).
 2. Passes parameters to a `gp -q` session.
 3. Uses `lfuncreate(Mod(chi, modulus))` to construct the Dirichlet L-function from the Conrey character label.
 4. Calls `lfunzeros()` to compute imaginary parts of zeros in `[n1, n2]`.
